@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ساجد فون</title><link rel="manifest" href="manifest.json">
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+  <style>
+    body { font-family: sans-serif; margin: 0 auto; max-width: 500px; padding: 16px; }
+    header { background: #0a5ad6; color: white; padding: 16px; border-radius: 12px; text-align: center; }
+    header a { color: white; }
+    input, button { padding: 12px; font-size: 16px; box-sizing: border-box; }
+    input, #add { display: block; width: 100%; margin-top: 10px; }
+    li { border: 1px solid #ccc; border-radius: 8px; padding: 10px; margin-top: 10px; list-style: none; }
+    li button { margin: 8px 0 0 8px; padding: 8px 16px; }
+    ul { padding: 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ساجد فون</h1>
+    <p>الموقع: سوق ابوقوته</p>
+    <p>الهاتف: <a href="tel:0918154149">0918154149</a></p>
+  </header>
+
+  <input id="name" type="text" placeholder="اسم الموبايل">
+  <input id="price" type="number" min="0" placeholder="السعر">
+  <input id="qty" type="number" min="1" placeholder="الكمية">
+  <button id="add">إضافة</button>
+
+  <ul id="list"></ul>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    let phones = JSON.parse(localStorage.getItem("phones") || "[]");
+
+    function show() {
+      localStorage.setItem("phones", JSON.stringify(phones));
+      $("list").innerHTML = "";
+      phones.forEach((p, i) => {
+        const li = document.createElement("li");
+        li.textContent = p.name + " | السعر: " + p.price + " | الكمية: " + p.qty;
+        li.append(document.createElement("br"));
+        li.append(button("بيع", () => {
+          if (p.qty > 0) p.qty--;
+          show();
+        }));
+        li.append(button("حذف", () => {
+          if (confirm("متأكد من الحذف؟")) {
+            phones.splice(i, 1);
+            show();
+          }
+        }));
+        $("list").append(li);
+      });
+    }
+
+    function button(text, action) {
+      const b = document.createElement("button");
+      b.textContent = text;
+      b.onclick = action;
+      return b;
+    }
+
+    $("add").onclick = () => {
+      const name = $("name").value.trim();
+      const price = Number($("price").value);
+      const qty = Number($("qty").value);
+      if (!name || price <= 0 || qty <= 0) {
+        alert("اكتب الاسم والسعر والكمية");
+        return;
+      }
+      phones.push({ name, price, qty });
+      $("name").value = $("price").value = $("qty").value = "";
+      show();
+    };
+
+    show();
+  </script>
+</body>
+</html>
